@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Token Radar — pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="masthead-inner">
+    <p class="kicker">Token Radar · model radar-2</p>
+    <h1>Which launch is worth farming next?</h1>
+    <p class="lede">Every protocol in the snapshot that records no token, ranked by what its token
+    would be worth if it launched at the multiple its own sector trades at — with the steps
+    to farm each one.</p>
+    <div class="stats" id="stats"></div>
+  </div>
+</header>
+
+<main>
+  <section class="controls" aria-label="Board controls">
+    <label class="field">Search
+      <input id="q" type="search" placeholder="Name or slug…" autocomplete="off">
+    </label>
+    <label class="field">Category
+      <select id="category"><option value="">All categories</option></select>
+    </label>
+    <label class="field">Chain
+      <select id="chain"><option value="">All chains</option></select>
+    </label>
+    <label class="field">Sort by
+      <select id="sort">
+        <option value="value">Implied value</option>
+        <option value="tvl">TVL</option>
+        <option value="growth">7-day change</option>
+        <option value="age">Age without a token</option>
+      </select>
+    </label>
+    <label class="check"><input id="watchlist" type="checkbox"> Watchlist only</label>
+    <p class="count" id="count"></p>
+  </section>
+
+  <section id="detail" class="detail" hidden></section>
+
+  <section class="board-wrap">
+    <table class="board" id="board">
+      <thead>
+        <tr>
+          <th class="num">#</th>
+          <th>Protocol</th>
+          <th>Category</th>
+          <th>Chains</th>
+          <th class="num">TVL</th>
+          <th class="num">7d</th>
+          <th class="num">Age</th>
+          <th class="num">Implied value</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="empty" id="empty" hidden>No protocol matches this filter.</p>
+  </section>
+
+  <section class="model" id="model">
+    <h2>How the value is worked out</h2>
+    <p class="formula">implied value = TVL × sector multiple × growth × maturity</p>
+    <ul class="model-points">
+      <li><strong>Sector multiple</strong> — the median market-cap-to-TVL ratio of the
+      token-trading protocols in the same category, computed from this snapshot. A category
+      with fewer than three listed peers uses the market-wide median instead.</li>
+      <li><strong>Growth</strong> — 1 + the seven-day TVL change, clamped to −50%…+100%,
+      weighted 0.75. Growing TVL is worth more than shrinking TVL at the same size.</li>
+      <li><strong>Maturity</strong> — 0.70 + 0.30 × days since listing, capped at three
+      years. Longer-running with no token recorded is a more seasoned candidate; the band
+      is narrow on purpose.</li>
+    </ul>
+    <p class="note">The board says a protocol <em>records no token</em>, never that it has
+    none: the snapshot is DefiLlama's record, not proof. A protocol above the $50M floor
+    that the watchlist leaves out is not ranked — the watchlist's rule left it out for a
+    reason this snapshot cannot see. Farming is speculative: no token is promised, and no
+    step here ever asks you to pay anyone to claim.</p>
+    <table class="sectors" id="sectors">
+      <thead><tr><th>Category</th><th class="num">Multiple</th><th class="num">Listed peers</th></tr></thead>
+      <tbody id="sector-rows"></tbody>
+    </table>
+  </section>
+
+  <section class="live" id="live">
+    <h2>Already trading — not a launch</h2>
+    <p>These protocols already have a token that trades, so the board does not rank them.
+    They are the market the sector multiples come from: the ratio below is what a listed
+    protocol in each category is actually worth per dollar of TVL.</p>
+    <table class="board live-table">
+      <thead><tr><th>Protocol</th><th>Category</th><th class="num">TVL</th><th class="num">Market cap</th><th class="num">Mcap / TVL</th></tr></thead>
+      <tbody id="live-rows"></tbody>
+    </table>
+  </section>
+</main>
+
+<footer>
+  <p id="source"></p>
+  <p>Implied values are this radar's own claim, never a promise. Snapshot figures are
+  frozen at the fetch date above; running the program again on the same snapshot writes
+  the same board.</p>
+</footer>
+
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
